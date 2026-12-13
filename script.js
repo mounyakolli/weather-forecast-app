@@ -7,9 +7,7 @@
 
 // 1. API CONFIGURATION
 
-const API_KEY = window.OPENWEATHER_API_KEY;
-
-const BASE_URL = "https://api.openweathermap.org/data/2.5";
+const WORKER_URL = "https://weather-api.mounyakolli.workers.dev";
 
 
 // 2. SELECT HTML ELEMENTS
@@ -83,56 +81,45 @@ function hideLoading() {
 
 // 7. FETCH API DATA
 
+
 async function fetchWeatherData(params) {
 
-    if (!API_KEY || API_KEY === "PASTE_YOUR_API_KEY_HERE") {
-        throw new Error("Please add your API key in config.js.");
-    }
+    async function getJSON(type) {
 
-    const query = new URLSearchParams({
-        ...params,
-        appid: API_KEY,
-        units: "metric"
-    });
+        const query = new URLSearchParams({
+            ...params,
+            type: type
+        });
 
-    const currentURL =
-        `${BASE_URL}/weather?${query}`;
-
-    const forecastURL =
-        `${BASE_URL}/forecast?${query}`;
-
-    async function getJSON(url) {
-
-        const response = await fetch(url);
+        const response = await fetch(
+            `${WORKER_URL}?${query.toString()}`
+        );
 
         const data = await response.json();
 
         if (!response.ok) {
-
             throw new Error(
-                data.message || "Unable to fetch weather information."
+                data.message ||
+                data.error ||
+                "Unable to fetch weather information."
             );
-
         }
 
         return data;
-
     }
 
     const [current, forecast] = await Promise.all([
-        getJSON(currentURL),
-        getJSON(forecastURL)
+        getJSON("weather"),
+        getJSON("forecast")
     ]);
 
     currentWeatherData = current;
     forecastData = forecast;
 
     displayCurrentWeather(current);
-
     displayForecast(forecast);
 
     addSearchHistory(current.name);
-
 }
 
 
