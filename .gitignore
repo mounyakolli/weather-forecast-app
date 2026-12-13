@@ -1,0 +1,9 @@
+# Private API configuration
+config.js
+
+# Environment files
+.env
+
+# System files
+.DS_Store
+Thumbs.db
